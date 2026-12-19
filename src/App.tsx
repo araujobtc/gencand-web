@@ -1,9 +1,7 @@
+import { LoginPage } from './pages/LoginPage'
+
 function App() {
-  return (
-    <main>
-      <h1>GenCand</h1>
-    </main>
-  )
+  return <LoginPage />
 }
 
 export default App
