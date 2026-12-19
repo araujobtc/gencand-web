@@ -1,4 +1,4 @@
-const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+const configuredApiBaseUrl = import.meta.env.GENCAND_API_URL?.trim()
 const isAbsoluteApiUrl = (value: string) => /^https?:\/\//i.test(value)
 const API_BASE_URL = import.meta.env.DEV
   ? (configuredApiBaseUrl || '/api').replace(/\/+$/, '')
@@ -90,7 +90,7 @@ async function request<T>(
 ): Promise<T> {
   if (!API_BASE_URL) {
     throw new ApiError(
-      'A URL pública da API não está configurada. No Cloudflare Pages, defina VITE_API_BASE_URL com o endereço completo do backend, incluindo /api.',
+      'A URL pública da API não está configurada. No Cloudflare Pages, defina GENCAND_API_URL com o endereço completo do backend, incluindo /api.',
       0,
     )
   }

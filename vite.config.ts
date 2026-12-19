@@ -6,6 +6,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    define: {
+      // Expõe somente a URL pública da API, sem liberar outras variáveis GENCAND_.
+      'import.meta.env.GENCAND_API_URL': JSON.stringify(env.GENCAND_API_URL),
+    },
     server: {
       proxy: {
         '/api': {
