@@ -67,9 +67,13 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
     const error = getErrorMessage(payload, fallback)
     throw new ApiError(error.message, response.status, { code: error.code, details: error.details })
   }
-  if (method === 'GET' && !response.headers.get('cache-control')?.includes('no-store')) {
+  if (method === 'GET') {
+    // Cache apenas em memória da aplicação. O no-store do backend continua
+    // impedindo cache HTTP do navegador/proxies, mas não bloqueia este cache efêmero.
     responseCache.set(cacheKey, { data: cloneData(payload), expiresAt: Date.now() + GET_CACHE_TTL_MS })
-  } else if (method !== 'GET') clearApiCache()
+  } else {
+    clearApiCache()
+  }
   return payload as T
 }
 async function downloadFile(path: string, options: Omit<ApiRequestOptions, 'method' | 'body'> = {}): Promise<Blob> {

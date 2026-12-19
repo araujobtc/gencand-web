@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { authService } from '../services/authService'
+import { clearApiCache } from '../services/apiClient'
 import type { LoginRequest } from '../types/auth'
 
 interface StoredSession { token: string; expiresAt: number; name: string; email: string }
@@ -42,6 +43,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     function synchronizeSession(event: StorageEvent) {
       if (event.key !== SESSION_STORAGE_KEY && event.key !== null) return
+      clearApiCache()
       setStoredSession(parseSession(event.key === null ? null : event.newValue))
     }
     window.addEventListener('storage', synchronizeSession)
@@ -53,11 +55,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       const response = await authService.login(credentials)
       const session = { token: response.accessToken, expiresAt: Date.now() + response.expiresIn * 1000, name: response.nome?.trim() || '', email: credentials.email.trim() }
+      clearApiCache()
       saveSession(session)
       setStoredSession(session)
     } finally { setIsLoading(false) }
   }, [])
-  const logout = useCallback(() => { clearStoredSession(); setStoredSession(null) }, [])
+  const logout = useCallback(() => { clearApiCache(); clearStoredSession(); setStoredSession(null) }, [])
   const updateUserName = useCallback((name: string) => {
     setStoredSession((current) => {
       if (!current) return current

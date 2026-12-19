@@ -76,10 +76,8 @@ function CandidaturaForm({ initial, platforms, onClose, onSave }: CandidaturaFor
         <div className="form-field"><label htmlFor="job-title">Título da vaga *</label><input id="job-title" value={titulo} onChange={event => setTitulo(event.target.value)} maxLength={255} required autoFocus /></div>
         <div className="form-field"><label htmlFor="job-company">Empresa *</label><input id="job-company" value={empresa} onChange={event => setEmpresa(event.target.value)} maxLength={255} required /></div>
         <div className="form-field"><label htmlFor="job-link">Link da vaga</label><input id="job-link" type="url" value={link} onChange={event => setLink(event.target.value)} maxLength={2048} placeholder="https://…" /></div>
-        <div className="form-grid">
-          <div className="form-field"><label htmlFor="job-platform">Plataforma</label><select id="job-platform" value={plataformaId} onChange={event => setPlataformaId(event.target.value)}><option value="">Reconhecer pelo link automaticamente</option>{platforms.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select><small className="field-hint">Se o domínio for reconhecido, a plataforma será preenchida automaticamente.</small></div>
-          <div className="form-field"><label htmlFor="job-date">Data da candidatura *</label><input id="job-date" type="date" value={dataCandidatura} onChange={event => setDataCandidatura(event.target.value)} required /></div>
-        </div>
+        <div className="form-field form-field--date"><label htmlFor="job-date">Data da candidatura *</label><input id="job-date" type="date" value={dataCandidatura} onChange={event => setDataCandidatura(event.target.value)} required /></div>
+        <div className="form-field form-field--platform"><label htmlFor="job-platform">Plataforma</label><select id="job-platform" value={plataformaId} onChange={event => setPlataformaId(event.target.value)}><option value="">Reconhecer pelo link automaticamente</option>{platforms.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select><small className="field-hint">Se o domínio for reconhecido, a plataforma será preenchida automaticamente.</small></div>
         <div className="form-field"><label htmlFor="job-notes">Observações</label><textarea id="job-notes" value={observacao} onChange={event => setObservacao(event.target.value)} maxLength={10000} rows={4} placeholder="Anotações sobre a vaga ou o processo seletivo…" /></div>
       </form>
     </Modal>
