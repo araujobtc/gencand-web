@@ -229,3 +229,31 @@ a { color: var(--color-primary); }
   .pagination { gap: .65rem; }
   .pagination button { padding: .4rem .6rem; }
 }
+
+/* Formulários e gestão de dados */
+.page-actions { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; margin: -0.6rem 0 1.2rem; }
+.primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.65rem; padding: .65rem 1rem; border: 1px solid transparent; border-radius: var(--radius-md); font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+.primary-button { color: #fff; background: var(--color-primary); }
+.primary-button:hover:not(:disabled) { filter: brightness(1.08); }
+.secondary-button { border-color: var(--color-border); color: var(--color-text); background: var(--color-surface); }
+.primary-button:disabled, .secondary-button:disabled { cursor: wait; opacity: .6; }
+.text-button { padding: .4rem .55rem; border: 0; border-radius: var(--radius-sm); color: var(--color-primary); background: transparent; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.text-button:hover { background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface)); }
+.data-form { display: grid; gap: 1rem; }
+.data-form .form-field input, .data-form .form-field select, .data-form .form-field textarea { width: 100%; min-height: 2.7rem; padding: .65rem .75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background: var(--color-background); font: inherit; font-size: .88rem; }
+.data-form .form-field textarea { min-height: 6rem; resize: vertical; }
+.data-form .form-field input:focus, .data-form .form-field select:focus, .data-form .form-field textarea:focus { border-color: var(--color-primary); outline: 3px solid color-mix(in srgb, var(--color-primary) 15%, transparent); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.candidature-card__actions, .platform-card__actions { display: flex; flex: 0 0 auto; align-items: center; gap: .45rem; }
+.platform-list { display: grid; gap: .75rem; }
+.platform-card { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: 1.25rem 1.35rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.platform-card--hidden { opacity: .72; }
+.platform-card__main { min-width: 0; flex: 1; }
+.platform-card__heading { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.platform-card h2 { margin: 0; font-size: 1rem; }
+.platform-card__domain, .platform-card__notes { margin: .35rem 0 0; color: var(--color-text-muted); font-size: .83rem; overflow-wrap: anywhere; }
+.platform-card__link { display: inline-block; margin-top: .55rem; color: var(--color-primary); font-size: .8rem; text-decoration: none; overflow-wrap: anywhere; }
+.platform-card__link:hover { text-decoration: underline; }
+.toggle-filter { display: inline-flex; align-items: center; gap: .5rem; color: var(--color-text-muted); font-size: .82rem; }
+.toggle-filter input { accent-color: var(--color-primary); }
+@media (max-width: 760px) { .page-actions { align-items: stretch; flex-direction: column-reverse; } .page-actions > * { justify-content: center; } .form-grid { grid-template-columns: 1fr; } .platform-card { align-items: flex-start; flex-direction: column; } .candidature-card__actions { width: 100%; justify-content: flex-end; } }

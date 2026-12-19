@@ -25,14 +25,10 @@ export function AppLayout({ title, description, children }: AppLayoutProps) {
           <span>gencand</span>
         </NavLink>
         <nav className="app-navigation" aria-label="Navegação principal">
-          <NavLink to="/app" end className={({ isActive }) => isActive ? 'app-navigation__link is-active' : 'app-navigation__link'}>
-            <span aria-hidden="true">▦</span> Visão geral
-          </NavLink>
-          <NavLink to="/candidaturas" className={({ isActive }) => isActive ? 'app-navigation__link is-active' : 'app-navigation__link'}>
-            <span aria-hidden="true">▤</span> Candidaturas
-          </NavLink>
+          <NavLink to="/app" end className={({ isActive }) => isActive ? 'app-navigation__link is-active' : 'app-navigation__link'}><span aria-hidden="true">▦</span> Visão geral</NavLink>
+          <NavLink to="/candidaturas" className={({ isActive }) => isActive ? 'app-navigation__link is-active' : 'app-navigation__link'}><span aria-hidden="true">▤</span> Candidaturas</NavLink>
+          <NavLink to="/plataformas" className={({ isActive }) => isActive ? 'app-navigation__link is-active' : 'app-navigation__link'}><span aria-hidden="true">◎</span> Plataformas</NavLink>
           <span className="app-navigation__label">Em breve</span>
-          <span className="app-navigation__disabled">Plataformas</span>
           <span className="app-navigation__disabled">Currículos</span>
           <span className="app-navigation__disabled">Configurações</span>
         </nav>
@@ -42,19 +38,10 @@ export function AppLayout({ title, description, children }: AppLayoutProps) {
           <button className="app-logout" type="button" onClick={handleLogout} aria-label="Sair da conta" title="Sair da conta">↗</button>
         </div>
       </aside>
-
       <main className="app-main">
-        <header className="app-topbar">
-          <div className="app-topbar__brand">
-            <img src="/assets/brand/gencand-icon-light.svg" alt="" />
-            <strong>gencand</strong>
-          </div>
-          <button className="app-logout app-logout--mobile" type="button" onClick={handleLogout}>Sair</button>
-        </header>
+        <header className="app-topbar"><div className="app-topbar__brand"><img src="/assets/brand/gencand-icon-light.svg" alt="" /><strong>gencand</strong></div><button className="app-logout app-logout--mobile" type="button" onClick={handleLogout}>Sair</button></header>
         <div className="app-content">
-          <header className="page-heading">
-            <div><p className="page-eyebrow">ORGANIZADOR DE CANDIDATURAS</p><h1>{title}</h1><p>{description}</p></div>
-          </header>
+          <header className="page-heading"><div><p className="page-eyebrow">ORGANIZADOR DE CANDIDATURAS</p><h1>{title}</h1><p>{description}</p></div></header>
           {children}
         </div>
       </main>
