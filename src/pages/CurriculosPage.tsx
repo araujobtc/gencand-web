@@ -138,8 +138,14 @@ export function CurriculosPage() {
           </div>
           <div className="form-field">
             <label htmlFor="resume-file">Arquivo PDF</label>
-            <input ref={fileInput} id="resume-file" type="file" accept="application/pdf,.pdf" onChange={selecionarArquivo} required />
-            <small className="field-hint">Somente PDF · até 5 MB</small>
+            <div className="resume-file-picker">
+              <input ref={fileInput} className="resume-file-picker__input" id="resume-file" type="file" accept="application/pdf,.pdf" onChange={selecionarArquivo} required />
+              <label className="resume-file-picker__button" htmlFor="resume-file">
+                <span className="resume-file-picker__button-title"><span aria-hidden="true">↑</span>Procurar arquivo</span>
+                <small className="resume-file-picker__hint">Somente PDF · até 5 MB</small>
+              </label>
+              <span className="resume-file-picker__name" aria-live="polite">{arquivo?.name ?? 'Nenhum arquivo selecionado'}</span>
+            </div>
           </div>
           <button className="primary-button" type="submit" disabled={isSaving || !arquivo || !nome.trim()}>{isSaving ? 'Enviando…' : 'Enviar currículo'}</button>
         </form>

@@ -310,3 +310,15 @@ a { color: var(--color-primary); }
   .settings-actions { align-items: stretch; flex-direction: column; }
   .settings-actions .primary-button { width: 100%; }
 }
+
+/* Seletor de arquivo da página de currículos */
+.resume-file-picker { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; min-height: 2.7rem; }
+.resume-file-picker__input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); border: 0; }
+.resume-file-picker__button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 2.7rem; padding: .45rem 1rem; border: 1px solid var(--color-primary); border-radius: var(--radius-md); color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface)); font-size: .84rem; font-weight: 700; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease; }
+.resume-file-picker__button-title { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+.resume-file-picker__hint { color: inherit; font-size: .65rem; font-weight: 500; line-height: 1.2; opacity: .8; }
+.resume-file-picker__button:hover { color: white; background: var(--color-primary); }
+.resume-file-picker__button:active { transform: translateY(1px); }
+.resume-file-picker__input:focus-visible + .resume-file-picker__button { outline: 3px solid color-mix(in srgb, var(--color-primary) 28%, transparent); outline-offset: 3px; }
+.resume-file-picker__button span { font-size: 1.1rem; line-height: 1; }
+.resume-file-picker__name { min-width: 0; color: var(--color-text-muted); font-size: .78rem; overflow-wrap: anywhere; }
