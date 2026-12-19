@@ -6,7 +6,16 @@ export function PrivateAreaPage() {
   return (
     <main className="private-placeholder">
       <section>
-        <span className="private-placeholder__brand">gencand</span>
+        <img
+          className="private-placeholder__logo private-placeholder__logo--light"
+          src="/assets/brand/gencand-icon-light.svg"
+          alt="GenCand"
+        />
+        <img
+          className="private-placeholder__logo private-placeholder__logo--dark"
+          src="/assets/brand/gencand-icon-dark.svg"
+          alt="GenCand"
+        />
         <h1>Bem-vinda{user?.name ? `, ${user.name}` : ''}!</h1>
         <p>Sua área de candidaturas estará disponível aqui em breve.</p>
         <button className="auth-submit" type="button" onClick={logout}>

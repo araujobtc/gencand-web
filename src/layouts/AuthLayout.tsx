@@ -16,7 +16,18 @@ export function AuthLayout({
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
         <Link className="auth-brand" to="/" aria-label="GenCand - página inicial">
-          <span className="auth-brand__mark" aria-hidden="true">G</span>
+          <img
+            className="auth-brand__icon auth-brand__icon--light"
+            src="/assets/brand/gencand-icon-light.svg"
+            alt=""
+            aria-hidden="true"
+          />
+          <img
+            className="auth-brand__icon auth-brand__icon--dark"
+            src="/assets/brand/gencand-icon-dark.svg"
+            alt=""
+            aria-hidden="true"
+          />
           <span>gencand</span>
         </Link>
 
