@@ -10,9 +10,8 @@ export interface LoginRequest {
 }
 
 export interface RegisterRequest {
-  name: string
   email: string
-  password: string
+  senha: string
 }
 
 export interface AuthResponse {
@@ -36,5 +35,5 @@ export interface ResetPasswordRequest {
 }
 
 export interface AuthMessageResponse {
-  message: string
+  mensagem: string
 }
