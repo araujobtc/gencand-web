@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { ApiError } from '../services/apiClient'
 import { Feedback } from '../components/ui/Feedback'
 import { AuthLayout } from '../layouts/AuthLayout'
@@ -70,6 +71,11 @@ export function LoginPage() {
             {isLoading ? 'Entrando...' : 'Entrar'}
           </button>
         </form>
+      )}
+      {!isAuthenticated && (
+        <p className="auth-switch">
+          Ainda não tem uma conta? <Link to="/cadastro">Criar conta</Link>
+        </p>
       )}
     </AuthLayout>
   )

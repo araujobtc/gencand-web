@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 
 interface AuthLayoutProps {
   title: string
@@ -14,10 +15,10 @@ export function AuthLayout({
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
-        <a className="auth-brand" href="/" aria-label="GenCand - página inicial">
+        <Link className="auth-brand" to="/" aria-label="GenCand - página inicial">
           <span className="auth-brand__mark" aria-hidden="true">G</span>
           <span>gencand</span>
-        </a>
+        </Link>
 
         <header className="auth-card__header">
           <h1 id="auth-title">{title}</h1>

@@ -413,3 +413,48 @@ a {
 .auth-switch a:hover {
   text-decoration: underline;
 }
+
+/* Rotas e área privada provisória */
+.route-loading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  color: var(--color-text-muted);
+}
+
+.private-placeholder {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 2rem 1rem;
+  background: var(--color-background);
+}
+
+.private-placeholder section {
+  width: min(100%, 32rem);
+  padding: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.private-placeholder__brand {
+  color: var(--color-primary);
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.private-placeholder h1 {
+  margin: 1.5rem 0 0.5rem;
+}
+
+.private-placeholder p {
+  margin: 0 0 1.5rem;
+  color: var(--color-text-muted);
+}
+
+.private-placeholder .auth-submit {
+  width: 100%;
+}
