@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { Modal } from '../components/ui/Modal'
 
 interface AppLayoutProps {
   title: string
@@ -9,11 +10,14 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ title, description, children }: AppLayoutProps) {
-  const { logout } = useAuth()
+  const { logout, userName, userEmail } = useAuth()
   const navigate = useNavigate()
+  const [confirmLogout, setConfirmLogout] = useState(false)
+  const initial = userName.trim().charAt(0).toLocaleUpperCase('pt-BR') || 'U'
 
   function handleLogout() {
     logout()
+    setConfirmLogout(false)
     navigate('/login', { replace: true })
   }
 
@@ -33,18 +37,27 @@ export function AppLayout({ title, description, children }: AppLayoutProps) {
           <span className="app-navigation__disabled">Configurações</span>
         </nav>
         <div className="app-sidebar__footer">
-          <span className="app-user-avatar" aria-hidden="true">G</span>
-          <div className="app-user-copy"><strong>Sua conta</strong><span>GenCand</span></div>
-          <button className="app-logout" type="button" onClick={handleLogout} aria-label="Sair da conta" title="Sair da conta">↗</button>
+          <span className="app-user-avatar" aria-hidden="true">{initial}</span>
+          <div className="app-user-copy" title={userEmail || userName}><strong>{userName}</strong><span>Minha conta</span></div>
+          <button className="app-logout" type="button" onClick={() => setConfirmLogout(true)}>Sair</button>
         </div>
       </aside>
       <main className="app-main">
-        <header className="app-topbar"><div className="app-topbar__brand"><img src="/assets/brand/gencand-icon-light.svg" alt="" /><strong>gencand</strong></div><button className="app-logout app-logout--mobile" type="button" onClick={handleLogout}>Sair</button></header>
+        <header className="app-topbar"><div className="app-topbar__brand"><img src="/assets/brand/gencand-icon-light.svg" alt="" /><strong>gencand</strong></div><button className="app-logout app-logout--mobile" type="button" onClick={() => setConfirmLogout(true)}>Sair</button></header>
         <div className="app-content">
           <header className="page-heading"><div><p className="page-eyebrow">ORGANIZADOR DE CANDIDATURAS</p><h1>{title}</h1><p>{description}</p></div></header>
           {children}
         </div>
       </main>
+      <Modal
+        isOpen={confirmLogout}
+        onClose={() => setConfirmLogout(false)}
+        title="Sair da sua conta?"
+        description="Tem certeza de que deseja encerrar sua sessão no GenCand?"
+        footer={<><button className="secondary-button" type="button" onClick={() => setConfirmLogout(false)}>Cancelar</button><button className="primary-button" type="button" onClick={handleLogout}>Sim, sair</button></>}
+      >
+        <p className="logout-dialog__message">Você precisará entrar novamente para acessar suas candidaturas.</p>
+      </Modal>
     </div>
   )
 }

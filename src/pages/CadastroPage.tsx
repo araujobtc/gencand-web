@@ -8,6 +8,7 @@ import { PasswordInput } from '../components/ui/PasswordInput'
 import { AuthLayout } from '../layouts/AuthLayout'
 
 export function CadastroPage() {
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
@@ -29,6 +30,7 @@ export function CadastroPage() {
 
     try {
       const response = await authService.register({
+        nome: name.trim(),
         email: email.trim(),
         senha: password,
       }) as AuthMessageResponse
@@ -58,6 +60,22 @@ export function CadastroPage() {
             {success}
           </Feedback>
         )}
+
+        <div className="form-field">
+          <label htmlFor="register-name">Nome completo</label>
+          <input
+            id="register-name"
+            name="nome"
+            type="text"
+            autoComplete="name"
+            placeholder="Como podemos chamar você?"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            minLength={2}
+            maxLength={120}
+            required
+          />
+        </div>
 
         <div className="form-field">
           <label htmlFor="register-email">E-mail</label>

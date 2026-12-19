@@ -12,10 +12,14 @@ import type { LoginRequest } from '../types/auth'
 interface StoredSession {
   token: string
   expiresAt: number
+  name: string
+  email: string
 }
 
 interface AuthContextValue {
   token: string | null
+  userName: string
+  userEmail: string
   isAuthenticated: boolean
   isLoading: boolean
   login: (credentials: LoginRequest) => Promise<void>
@@ -44,7 +48,11 @@ function readStoredSession(): StoredSession | null {
       sessionStorage.removeItem(SESSION_STORAGE_KEY)
       return null
     }
-    return session
+    return {
+      ...session,
+      name: typeof session.name === 'string' ? session.name : '',
+      email: typeof session.email === 'string' ? session.email : '',
+    }
   } catch {
     return null
   }
@@ -79,6 +87,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const session: StoredSession = {
         token: response.accessToken,
         expiresAt: Date.now() + response.expiresIn * 1000,
+        name: response.nome?.trim() || '',
+        email: credentials.email.trim(),
       }
       saveSession(session)
       setStoredSession(session)
@@ -95,6 +105,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const value = useMemo<AuthContextValue>(
     () => ({
       token: storedSession?.token ?? null,
+      userName: storedSession?.name || storedSession?.email || 'Usuário',
+      userEmail: storedSession?.email ?? '',
       isAuthenticated: Boolean(storedSession?.token),
       isLoading,
       login,
