@@ -4,6 +4,7 @@ import { CadastroPage } from '../pages/CadastroPage'
 import { ConfirmarEmailPage } from '../pages/ConfirmarEmailPage'
 import { LoginPage } from '../pages/LoginPage'
 import { PrivateAreaPage } from '../pages/PrivateAreaPage'
+import { CandidaturasPage } from '../pages/CandidaturasPage'
 import { ProtectedRoute } from './ProtectedRoute'
 import { PublicOnlyRoute } from './PublicOnlyRoute'
 
@@ -31,6 +32,7 @@ export function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/app" element={<PrivateAreaPage />} />
+        <Route path="/candidaturas" element={<CandidaturasPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
