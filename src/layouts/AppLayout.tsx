@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Modal } from '../components/ui/Modal'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 
 interface AppLayoutProps {
   title: string
@@ -25,7 +26,8 @@ export function AppLayout({ title, description, children }: AppLayoutProps) {
     <div className="app-shell">
       <aside className="app-sidebar">
         <NavLink className="app-brand" to="/app" aria-label="GenCand - painel">
-          <img src="/assets/brand/gencand-icon-light.svg" alt="" />
+          <img className="app-brand__logo--light" src="/assets/brand/gencand-icon-light.svg" alt="" />
+          <img className="app-brand__logo--dark" src="/assets/brand/gencand-icon-dark.svg" alt="" />
           <span>gencand</span>
         </NavLink>
         <nav className="app-navigation" aria-label="Navegação principal">
@@ -43,9 +45,22 @@ export function AppLayout({ title, description, children }: AppLayoutProps) {
         </div>
       </aside>
       <main className="app-main">
-        <header className="app-topbar"><div className="app-topbar__brand"><img src="/assets/brand/gencand-icon-light.svg" alt="" /><strong>gencand</strong></div><button className="app-logout app-logout--mobile" type="button" onClick={() => setConfirmLogout(true)}>Sair</button></header>
+        <header className="app-topbar">
+          <div className="app-topbar__brand">
+            <img className="app-topbar__logo--light" src="/assets/brand/gencand-icon-light.svg" alt="" />
+            <img className="app-topbar__logo--dark" src="/assets/brand/gencand-icon-dark.svg" alt="" />
+            <strong>gencand</strong>
+          </div>
+          <div className="app-topbar__actions">
+            <ThemeToggle />
+            <button className="app-logout app-logout--mobile" type="button" onClick={() => setConfirmLogout(true)}>Sair</button>
+          </div>
+        </header>
         <div className="app-content">
-          <header className="page-heading"><div><p className="page-eyebrow">ORGANIZADOR DE CANDIDATURAS</p><h1>{title}</h1><p>{description}</p></div></header>
+          <header className="page-heading">
+            <div><p className="page-eyebrow">ORGANIZADOR DE CANDIDATURAS</p><h1>{title}</h1><p>{description}</p></div>
+            <ThemeToggle />
+          </header>
           {children}
         </div>
       </main>
