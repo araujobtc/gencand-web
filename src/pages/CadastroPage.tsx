@@ -62,17 +62,17 @@ export function CadastroPage() {
         )}
 
         <div className="form-field">
-          <label htmlFor="register-name">Nome completo</label>
+          <label htmlFor="register-name">Nome</label>
           <input
             id="register-name"
             name="nome"
             type="text"
             autoComplete="name"
-            placeholder="Como podemos chamar você?"
+            placeholder="Como deseja ser chamado?"
             value={name}
             onChange={(event) => setName(event.target.value)}
             minLength={2}
-            maxLength={120}
+            maxLength={10}
             required
           />
         </div>

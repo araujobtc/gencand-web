@@ -14,12 +14,14 @@ const DIAS: { value: DiaSemana; label: string }[] = [
 const LEMBRETES = [{ value: 15, label: '15 minutos antes' }, { value: 30, label: '30 minutos antes' }, { value: 60, label: '1 hora antes' }, { value: 1440, label: '1 dia antes' }, { value: 2880, label: '2 dias antes' }, { value: 10080, label: '1 semana antes' }]
 
 export function ConfiguracoesPage() {
-  const { token } = useAuth()
+  const { token, userName, updateUserName } = useAuth()
   const [config, setConfig] = useState<Configuracao | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [nome, setNome] = useState(userName)
+  const [isSavingName, setIsSavingName] = useState(false)
 
   const carregar = useCallback(async () => {
     if (!token) return
@@ -35,6 +37,7 @@ export function ConfiguracoesPage() {
   }, [token])
 
   useEffect(() => { void carregar() }, [carregar])
+  useEffect(() => { setNome(userName) }, [userName])
 
   function alterar<K extends keyof Configuracao>(campo: K, valor: Configuracao[K]) {
     setConfig((atual) => atual ? { ...atual, [campo]: valor } : atual)
@@ -50,6 +53,23 @@ export function ConfiguracoesPage() {
     }
     setError('')
     alterar('lembretesEntrevistaMinutos', proximo)
+  }
+
+  async function salvarNome() {
+    if (!token || !nome.trim()) return
+    setIsSavingName(true)
+    setError('')
+    setSuccess('')
+    try {
+      const atualizado = await configuracaoService.atualizarNome(nome.trim(), token)
+      updateUserName(atualizado.nome)
+      setNome(atualizado.nome)
+      setSuccess('Seu nome foi atualizado.')
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : 'Não foi possível atualizar seu nome.')
+    } finally {
+      setIsSavingName(false)
+    }
   }
 
   async function salvar(event: FormEvent<HTMLFormElement>) {
@@ -81,6 +101,12 @@ export function ConfiguracoesPage() {
       {success && <div className="page-feedback"><Feedback variant="success">{success}</Feedback></div>}
       {isLoading || !config ? <div className="empty-state"><p>{isLoading ? 'Carregando preferências…' : 'As configurações não estão disponíveis.'}</p></div> : (
         <form className="settings-form" onSubmit={salvar}>
+          <section className="settings-section">
+            <div className="settings-section__heading"><span className="settings-section__icon" aria-hidden="true">♙</span><div><h2>Nome de exibição</h2><p>Escolha como seu nome será exibido na sua conta. Até 10 caracteres.</p></div></div>
+            <div className="form-field"><label htmlFor="nome-exibicao">Seu nome</label><input id="nome-exibicao" type="text" value={nome} onChange={(event) => setNome(event.target.value.slice(0, 10))} minLength={2} maxLength={10} required /><small className="field-hint">{nome.length}/10 caracteres</small></div>
+            <div><button className="secondary-button" type="button" onClick={() => void salvarNome()} disabled={isSavingName || nome.trim().length < 2 || nome.trim() === userName}>{isSavingName ? 'Salvando…' : 'Salvar nome'}</button></div>
+          </section>
+
           <section className="settings-section">
             <div className="settings-section__heading"><span className="settings-section__icon" aria-hidden="true">▦</span><div><h2>Visão geral</h2><p>Defina o período usado como padrão nos indicadores e relatórios.</p></div></div>
             <div className="form-field"><label htmlFor="periodo-padrao">Período padrão</label><select id="periodo-padrao" value={config.periodoPadrao} onChange={(event) => alterar('periodoPadrao', event.target.value as PeriodoPadrao)}><option value="MES">Mensal</option><option value="SEMESTRE">Semestral</option><option value="ANO">Anual</option></select></div>

@@ -14,6 +14,9 @@ export interface Configuracao {
 }
 
 export const configuracaoService = {
+  atualizarNome(nome: string, token: string) {
+    return apiClient.put<{ nome: string }>('/configuracoes/nome', { nome }, { token })
+  },
   consultar(token: string) {
     return apiClient.get<Configuracao>('/configuracoes', { token })
   },

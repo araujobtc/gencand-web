@@ -5,6 +5,7 @@ import type { LoginRequest } from '../types/auth'
 interface StoredSession { token: string; expiresAt: number; name: string; email: string }
 interface AuthContextValue {
   token: string | null; userName: string; userEmail: string; isAuthenticated: boolean; isLoading: boolean
+  updateUserName: (name: string) => void
   login: (credentials: LoginRequest) => Promise<void>; logout: () => void
 }
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -57,12 +58,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } finally { setIsLoading(false) }
   }, [])
   const logout = useCallback(() => { clearStoredSession(); setStoredSession(null) }, [])
+  const updateUserName = useCallback((name: string) => {
+    setStoredSession((current) => {
+      if (!current) return current
+      const updated = { ...current, name }
+      saveSession(updated)
+      return updated
+    })
+  }, [])
   const value = useMemo<AuthContextValue>(() => ({
     token: storedSession?.token ?? null,
     userName: storedSession?.name || storedSession?.email || 'Usuário',
     userEmail: storedSession?.email ?? '',
-    isAuthenticated: Boolean(storedSession?.token), isLoading, login, logout,
-  }), [storedSession, isLoading, login, logout])
+    isAuthenticated: Boolean(storedSession?.token), isLoading, login, logout, updateUserName,
+  }), [storedSession, isLoading, login, logout, updateUserName])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 export function useAuth() {
