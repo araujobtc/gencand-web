@@ -32,9 +32,9 @@ export function AppLayout({ title, description, children }: AppLayoutProps) {
           <NavLink to="/app" end className={({ isActive }) => isActive ? 'app-navigation__link is-active' : 'app-navigation__link'}><span aria-hidden="true">▦</span> Visão geral</NavLink>
           <NavLink to="/candidaturas" className={({ isActive }) => isActive ? 'app-navigation__link is-active' : 'app-navigation__link'}><span aria-hidden="true">▤</span> Candidaturas</NavLink>
           <NavLink to="/plataformas" className={({ isActive }) => isActive ? 'app-navigation__link is-active' : 'app-navigation__link'}><span aria-hidden="true">◎</span> Plataformas</NavLink>
-          <span className="app-navigation__label">Em breve</span>
-          <span className="app-navigation__disabled">Currículos</span>
-          <span className="app-navigation__disabled">Configurações</span>
+          <span className="app-navigation__label">Organização</span>
+          <NavLink to="/curriculos" className={({ isActive }) => isActive ? 'app-navigation__link is-active' : 'app-navigation__link'}><span aria-hidden="true">▧</span> Currículos</NavLink>
+          <NavLink to="/configuracoes" className={({ isActive }) => isActive ? 'app-navigation__link is-active' : 'app-navigation__link'}><span aria-hidden="true">⚙</span> Configurações</NavLink>
         </nav>
         <div className="app-sidebar__footer">
           <span className="app-user-avatar" aria-hidden="true">{initial}</span>

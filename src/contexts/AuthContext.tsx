@@ -1,127 +1,72 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { authService } from '../services/authService'
 import type { LoginRequest } from '../types/auth'
 
-interface StoredSession {
-  token: string
-  expiresAt: number
-  name: string
-  email: string
-}
-
+interface StoredSession { token: string; expiresAt: number; name: string; email: string }
 interface AuthContextValue {
-  token: string | null
-  userName: string
-  userEmail: string
-  isAuthenticated: boolean
-  isLoading: boolean
-  login: (credentials: LoginRequest) => Promise<void>
-  logout: () => void
+  token: string | null; userName: string; userEmail: string; isAuthenticated: boolean; isLoading: boolean
+  login: (credentials: LoginRequest) => Promise<void>; logout: () => void
 }
-
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 const SESSION_STORAGE_KEY = 'gencand.session'
+interface AuthProviderProps { children: ReactNode }
 
-interface AuthProviderProps {
-  children: ReactNode
+function parseSession(raw: string | null): StoredSession | null {
+  if (!raw) return null
+  try {
+    const value = JSON.parse(raw) as Partial<StoredSession>
+    if (typeof value.token !== 'string' || !value.token || typeof value.expiresAt !== 'number' || value.expiresAt <= Date.now()) return null
+    return { token: value.token, expiresAt: value.expiresAt, name: typeof value.name === 'string' ? value.name : '', email: typeof value.email === 'string' ? value.email : '' }
+  } catch { return null }
 }
-
 function readStoredSession(): StoredSession | null {
   try {
-    const rawSession = sessionStorage.getItem(SESSION_STORAGE_KEY)
-    if (!rawSession) return null
-
-    const session = JSON.parse(rawSession) as StoredSession
-    if (
-      typeof session.token !== 'string' ||
-      !session.token ||
-      typeof session.expiresAt !== 'number' ||
-      session.expiresAt <= Date.now()
-    ) {
-      sessionStorage.removeItem(SESSION_STORAGE_KEY)
-      return null
-    }
-    return {
-      ...session,
-      name: typeof session.name === 'string' ? session.name : '',
-      email: typeof session.email === 'string' ? session.email : '',
-    }
-  } catch {
-    return null
-  }
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY)
+    const session = parseSession(raw)
+    if (raw && !session) localStorage.removeItem(SESSION_STORAGE_KEY)
+    return session
+  } catch { return null }
 }
-
 function saveSession(session: StoredSession) {
-  try {
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
-  } catch {
-    // Keep the in-memory session available if browser storage is disabled.
-  }
+  try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session)) } catch { /* sessão permanece em memória */ }
 }
-
 function clearStoredSession() {
-  try {
-    sessionStorage.removeItem(SESSION_STORAGE_KEY)
-  } catch {
-    // Ignore storage restrictions; the in-memory session is still cleared.
-  }
+  try { localStorage.removeItem(SESSION_STORAGE_KEY) } catch { /* sessão em memória também será limpa */ }
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [storedSession, setStoredSession] = useState<StoredSession | null>(
-    readStoredSession,
-  )
+  const [storedSession, setStoredSession] = useState<StoredSession | null>(readStoredSession)
   const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    function synchronizeSession(event: StorageEvent) {
+      if (event.key !== SESSION_STORAGE_KEY && event.key !== null) return
+      setStoredSession(parseSession(event.key === null ? null : event.newValue))
+    }
+    window.addEventListener('storage', synchronizeSession)
+    return () => window.removeEventListener('storage', synchronizeSession)
+  }, [])
 
   const login = useCallback(async (credentials: LoginRequest) => {
     setIsLoading(true)
     try {
       const response = await authService.login(credentials)
-      const session: StoredSession = {
-        token: response.accessToken,
-        expiresAt: Date.now() + response.expiresIn * 1000,
-        name: response.nome?.trim() || '',
-        email: credentials.email.trim(),
-      }
+      const session = { token: response.accessToken, expiresAt: Date.now() + response.expiresIn * 1000, name: response.nome?.trim() || '', email: credentials.email.trim() }
       saveSession(session)
       setStoredSession(session)
-    } finally {
-      setIsLoading(false)
-    }
+    } finally { setIsLoading(false) }
   }, [])
-
-  const logout = useCallback(() => {
-    clearStoredSession()
-    setStoredSession(null)
-  }, [])
-
-  const value = useMemo<AuthContextValue>(
-    () => ({
-      token: storedSession?.token ?? null,
-      userName: storedSession?.name || storedSession?.email || 'Usuário',
-      userEmail: storedSession?.email ?? '',
-      isAuthenticated: Boolean(storedSession?.token),
-      isLoading,
-      login,
-      logout,
-    }),
-    [storedSession, isLoading, login, logout],
-  )
-
+  const logout = useCallback(() => { clearStoredSession(); setStoredSession(null) }, [])
+  const value = useMemo<AuthContextValue>(() => ({
+    token: storedSession?.token ?? null,
+    userName: storedSession?.name || storedSession?.email || 'Usuário',
+    userEmail: storedSession?.email ?? '',
+    isAuthenticated: Boolean(storedSession?.token), isLoading, login, logout,
+  }), [storedSession, isLoading, login, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
-
 export function useAuth() {
   const context = useContext(AuthContext)
-  if (!context) {
-    throw new Error('useAuth deve ser utilizado dentro de um AuthProvider.')
-  }
+  if (!context) throw new Error('useAuth deve ser utilizado dentro de um AuthProvider.')
   return context
 }
