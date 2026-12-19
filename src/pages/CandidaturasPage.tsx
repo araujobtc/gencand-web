@@ -7,6 +7,8 @@ import type { Candidatura, CandidaturaStatus, Pagina, Plataforma } from '../type
 import { CANDIDATURA_STATUSES, STATUS_LABELS } from '../types/candidatura'
 import { Feedback } from '../components/ui/Feedback'
 import { Modal } from '../components/ui/Modal'
+import { CandidaturaDetalheModal } from '../components/CandidaturaDetalheModal'
+import { configuracaoService } from '../services/configuracaoService'
 
 const EMPTY_PAGE: Pagina<Candidatura> = { content: [], totalElements: 0, totalPages: 0, number: 0, size: 20 }
 const today = () => new Date().toLocaleDateString('en-CA')
@@ -75,7 +77,7 @@ function CandidaturaForm({ initial, platforms, onClose, onSave }: CandidaturaFor
         <div className="form-field"><label htmlFor="job-company">Empresa *</label><input id="job-company" value={empresa} onChange={event => setEmpresa(event.target.value)} maxLength={255} required /></div>
         <div className="form-field"><label htmlFor="job-link">Link da vaga</label><input id="job-link" type="url" value={link} onChange={event => setLink(event.target.value)} maxLength={2048} placeholder="https://…" /></div>
         <div className="form-grid">
-          <div className="form-field"><label htmlFor="job-platform">Plataforma</label><select id="job-platform" value={plataformaId} onChange={event => setPlataformaId(event.target.value)}><option value="">Não informada</option>{platforms.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></div>
+          <div className="form-field"><label htmlFor="job-platform">Plataforma</label><select id="job-platform" value={plataformaId} onChange={event => setPlataformaId(event.target.value)}><option value="">Reconhecer pelo link automaticamente</option>{platforms.map(item => <option key={item.id} value={item.id}>{item.nome}</option>)}</select><small className="field-hint">Se o domínio for reconhecido, a plataforma será preenchida automaticamente.</small></div>
           <div className="form-field"><label htmlFor="job-date">Data da candidatura *</label><input id="job-date" type="date" value={dataCandidatura} onChange={event => setDataCandidatura(event.target.value)} required /></div>
         </div>
         <div className="form-field"><label htmlFor="job-notes">Observações</label><textarea id="job-notes" value={observacao} onChange={event => setObservacao(event.target.value)} maxLength={10000} rows={4} placeholder="Anotações sobre a vaga ou o processo seletivo…" /></div>
@@ -99,6 +101,7 @@ export function CandidaturasPage() {
   const [error, setError] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Candidatura | undefined>()
+  const [selected, setSelected] = useState<Candidatura | null>(null)
 
   useEffect(() => {
     if (!token) return
@@ -108,6 +111,8 @@ export function CandidaturasPage() {
       .catch(() => { if (active) setPlatforms([]) })
     return () => { active = false }
   }, [token])
+
+  useEffect(() => { if (!token) return; let active = true; configuracaoService.consultar(token).then(c => { if (!active) return; setPeriodType(c.periodoPadrao === 'ANO' ? 'year' : c.periodoPadrao === 'SEMESTRE' ? 'semester' : 'month'); setPeriodNumber(c.periodoPadrao === 'SEMESTRE' ? (new Date().getMonth() < 6 ? '1' : '2') : String(new Date().getMonth()+1)); }).catch(() => {}); return () => { active = false } }, [token])
 
   const loadCandidaturas = useCallback(async () => {
     if (!token) return
@@ -146,7 +151,7 @@ export function CandidaturasPage() {
   async function saveCandidatura(data: CandidaturaRequest) {
     if (!token) return
     if (editing) await candidaturaService.atualizar(editing.id, data, token)
-    else await candidaturaService.criar(data, token)
+    else { const criada = await candidaturaService.criar(data, token); setSelected(criada) }
     setFormOpen(false)
     setEditing(undefined)
     await loadCandidaturas()
@@ -181,12 +186,16 @@ export function CandidaturasPage() {
             </div>
             <div className="candidature-card__actions">
               {item.link && <a className="candidature-card__open" href={item.link} target="_blank" rel="noreferrer">Abrir vaga ↗</a>}
+              <button className="text-button" type="button" onClick={() => setSelected(item)}>Detalhes</button>
               <button className="text-button" type="button" onClick={() => { setEditing(item); setFormOpen(true) }}>Editar</button>
+              <button className="text-button" type="button" onClick={async () => { if (!token) return; try { if (item.oculta) await candidaturaService.restaurar(item.id, token); else await candidaturaService.ocultar(item.id, token); await loadCandidaturas() } catch (cause) { setError(cause instanceof ApiError ? cause.message : 'Não foi possível alterar a visibilidade.') } }}>{item.oculta ? 'Restaurar' : 'Arquivar'}</button>
+              <button className="text-button text-button--danger" type="button" onClick={async () => { if (!token || !window.confirm('Excluir esta candidatura permanentemente? Esta ação não pode ser desfeita.')) return; try { await candidaturaService.excluir(item.id, token); await loadCandidaturas() } catch (cause) { setError(cause instanceof ApiError ? cause.message : 'Não foi possível excluir a candidatura.') } }}>Excluir</button>
             </div>
           </article>
         ))}
       </section>
       {page.totalPages > 1 && <nav className="pagination" aria-label="Paginação"><button type="button" disabled={pageNumber <= 0 || isLoading} onClick={() => setPageNumber(value => value - 1)}>Anterior</button><span>Página {pageNumber + 1} de {page.totalPages}</span><button type="button" disabled={pageNumber + 1 >= page.totalPages || isLoading} onClick={() => setPageNumber(value => value + 1)}>Próxima</button></nav>}
+      {selected && <CandidaturaDetalheModal candidatura={selected} onClose={()=>setSelected(null)} onChanged={async()=>{await loadCandidaturas()}} />}
       {formOpen && <CandidaturaForm key={editing?.id ?? 'new'} initial={editing} platforms={platforms} onClose={closeForm} onSave={saveCandidatura} />}
     </AppLayout>
   )
