@@ -6,6 +6,7 @@ import type {
   ForgotPasswordRequest,
   LoginRequest,
   RegisterRequest,
+  ResendConfirmationRequest,
   ResetPasswordRequest,
 } from '../types/auth'
 
@@ -13,7 +14,10 @@ const AUTH_ENDPOINT = '/auth'
 
 export const authService = {
   login(data: LoginRequest) {
-    return apiClient.post<AuthResponse>(`${AUTH_ENDPOINT}/login`, data)
+    return apiClient.post<AuthResponse>(`${AUTH_ENDPOINT}/login`, {
+      email: data.email,
+      senha: data.password,
+    })
   },
 
   register(data: RegisterRequest) {
@@ -26,6 +30,13 @@ export const authService = {
   confirmEmail(data: ConfirmEmailRequest) {
     return apiClient.post<AuthMessageResponse>(
       `${AUTH_ENDPOINT}/confirm-email`,
+      data,
+    )
+  },
+
+  resendConfirmation(data: ResendConfirmationRequest) {
+    return apiClient.post<AuthMessageResponse>(
+      `${AUTH_ENDPOINT}/resend-confirmation`,
       data,
     )
   },

@@ -18,11 +18,14 @@ export interface AuthResponse {
   accessToken: string
   tokenType: string
   expiresIn: number
-  user: AuthUser
 }
 
 export interface ConfirmEmailRequest {
   token: string
+}
+
+export interface ResendConfirmationRequest {
+  email: string
 }
 
 export interface ForgotPasswordRequest {

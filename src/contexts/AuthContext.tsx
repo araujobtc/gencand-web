@@ -34,7 +34,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     try {
       const response = await authService.login(credentials)
-      setUser(response.user)
       setToken(response.accessToken)
     } finally {
       setIsLoading(false)
@@ -50,7 +49,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     () => ({
       user,
       token,
-      isAuthenticated: Boolean(user && token),
+      isAuthenticated: Boolean(token),
       isLoading,
       login,
       logout,

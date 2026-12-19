@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { CadastroPage } from '../pages/CadastroPage'
+import { ConfirmarEmailPage } from '../pages/ConfirmarEmailPage'
 import { LoginPage } from '../pages/LoginPage'
 import { PrivateAreaPage } from '../pages/PrivateAreaPage'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -25,6 +26,8 @@ export function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/cadastro" element={<CadastroPage />} />
       </Route>
+
+      <Route path="/confirmar-email" element={<ConfirmarEmailPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route path="/app" element={<PrivateAreaPage />} />
