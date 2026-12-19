@@ -7,7 +7,7 @@ const API_BASE_URL = import.meta.env.DEV
 export interface ApiRequestOptions extends Omit<RequestInit, 'body'> { body?: unknown; token?: string }
 interface ApiErrorPayload { message?: string; mensagem?: string; error?: string; erro?: string; code?: string; details?: unknown; campos?: Record<string, string> }
 interface CachedResponse { expiresAt: number; data: unknown }
-const GET_CACHE_TTL_MS = 20_000
+const GET_CACHE_TTL_MS = 120_000
 const responseCache = new Map<string, CachedResponse>()
 export function clearApiCache() { responseCache.clear() }
 function cloneData<T>(data: T): T {
