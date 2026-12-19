@@ -22,14 +22,15 @@ export function PrivateAreaPage() {
   useEffect(()=>{ if(!token)return; let active=true; configuracaoService.consultar(token).then(c=>{if(!active)return;setPeriod(c.periodoPadrao==='ANO'?'year':c.periodoPadrao==='SEMESTRE'?'semester':'month');setNumber(c.periodoPadrao==='SEMESTRE'?(new Date().getMonth()<6?'1':'2'):String(new Date().getMonth()+1))}).catch(()=>{});return()=>{active=false}},[token])
   useEffect(()=>{
     if(!token)return
+    const authToken = token
     let active=true
     async function load(){
       setLoading(true);setError('')
       try{
         const filters = period==='month'?{ano:Number(year),mes:Number(number)}:period==='semester'?{ano:Number(year),semestre:Number(number)}:{ano:Number(year)}
-        const first=await candidaturaService.listar({...filters,page:0,size:100},token)
+        const first=await candidaturaService.listar({...filters,page:0,size:100},authToken)
         const all=[...first.content]
-        for(let p=1;p<first.totalPages;p++){const next=await candidaturaService.listar({...filters,page:p,size:100},token);all.push(...next.content)}
+        for(let p=1;p<first.totalPages;p++){const next=await candidaturaService.listar({...filters,page:p,size:100},authToken);all.push(...next.content)}
         const counts:Partial<Record<CandidaturaStatus,number>>={}
         STATUS.forEach(s=>counts[s]=0)
         all.forEach(c=>{if(c.status)counts[c.status]=(counts[c.status]||0)+1})
