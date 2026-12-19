@@ -6,7 +6,7 @@ import { AuthLayout } from '../layouts/AuthLayout'
 import { useAuth } from '../contexts/AuthContext'
 
 export function LoginPage() {
-  const { login, isLoading, isAuthenticated, user } = useAuth()
+  const { login, isLoading, isAuthenticated } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -14,7 +14,6 @@ export function LoginPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
-
     try {
       await login({ email: email.trim(), password })
     } catch (cause) {
@@ -31,14 +30,13 @@ export function LoginPage() {
       title="Bem-vinda de volta"
       description="Entre para acompanhar suas candidaturas."
     >
-      {isAuthenticated && user ? (
+      {isAuthenticated ? (
         <Feedback variant="success" title="Você já está autenticada">
-          Sessão iniciada como {user.name}.
+          Sua sessão está ativa.
         </Feedback>
       ) : (
         <form className="auth-form" onSubmit={handleSubmit}>
           {error && <Feedback variant="error">{error}</Feedback>}
-
           <div className="form-field">
             <label htmlFor="login-email">E-mail</label>
             <input
@@ -52,7 +50,6 @@ export function LoginPage() {
               required
             />
           </div>
-
           <div className="form-field">
             <label htmlFor="login-password">Senha</label>
             <input
@@ -66,7 +63,6 @@ export function LoginPage() {
               required
             />
           </div>
-
           <button className="auth-submit" type="submit" disabled={isLoading}>
             {isLoading ? 'Entrando...' : 'Entrar'}
           </button>
