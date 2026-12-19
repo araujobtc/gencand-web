@@ -379,7 +379,7 @@ a { color: var(--color-primary); }
   .auth-page__toolbar { top: .75rem; right: .75rem; }
   .auth-page { padding-top: 4.5rem; }
   .page-heading { align-items: flex-start; }
-  .page-heading > .theme-toggle { flex: 0 0 auto; padding-inline: .65rem; }
+  .page-heading > .theme-toggle { display: none; }
   .app-topbar .theme-toggle span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

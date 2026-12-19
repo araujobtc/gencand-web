@@ -7,7 +7,10 @@ const STORAGE_KEY = 'gencand.theme'
 
 function readInitialTheme(): Theme {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light'
+    const initialTheme: Theme = window.localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light'
+    document.documentElement.dataset.theme = initialTheme
+    document.documentElement.style.colorScheme = initialTheme
+    return initialTheme
   } catch {
     return 'light'
   }
